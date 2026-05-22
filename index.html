@@ -1,0 +1,188 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Российская Империя 1721-1917 — интерактивный исторический портал">
+    <title>Российская Империя | Главная</title>
+
+    <link rel="stylesheet" href="css/imperial-theme.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/main.css">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="imperial-nav">
+        <div class="nav-container">
+            <a href="index.html" class="nav-brand">
+                <i class="fas fa-crown"></i>
+                <span>Российская Империя</span>
+            </a>
+            <button class="nav-toggle" id="navToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="index.html" class="active">Главная</a></li>
+                <li><a href="pages/timeline.html">Хронология</a></li>
+                <li><a href="pages/rulers.html">Правители</a></li>
+                <li><a href="pages/map.html">Карта</a></li>
+                <li><a href="pages/culture.html">Культура</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <header class="hero-section">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <div class="imperial-eagle">
+                <i class="fas fa-crown"></i>
+                <i class="fas fa-shield-haltered"></i>
+                <i class="fas fa-crown"></i>
+            </div>
+            <h1>Российская Империя</h1>
+            <p class="hero-subtitle">1721 — 1917</p>
+            <p class="hero-description">
+                Два столетия величия, реформ и потрясений.<br>
+                От Петра Великого до Николая II
+            </p>
+            <div class="hero-buttons">
+                <a href="pages/timeline.html" class="btn btn-gold">
+                    <i class="fas fa-hourglass-half"></i> Изучить историю
+                </a>
+                <a href="pages/map.html" class="btn btn-outline">
+                    <i class="fas fa-map"></i> Интерактивная карта
+                </a>
+            </div>
+        </div>
+        <div class="scroll-indicator">
+            <span>Прокрутите вниз</span>
+            <i class="fas fa-chevron-down"></i>
+        </div>
+    </header>
+
+    <section class="quick-facts">
+        <div class="container">
+            <div class="facts-grid">
+                <div class="fact-card">
+                    <i class="fas fa-calendar-alt"></i>
+                    <h3>196 лет</h3>
+                    <p>Существования империи</p>
+                </div>
+                <div class="fact-card">
+                    <i class="fas fa-user-tie"></i>
+                    <h3>14 императоров</h3>
+                    <p>Династия Романовых</p>
+                </div>
+                <div class="fact-card">
+                    <i class="fas fa-globe-europe"></i>
+                    <h3>22.8 млн км²</h3>
+                    <p>Максимальная территория</p>
+                </div>
+                <div class="fact-card">
+                    <i class="fas fa-users"></i>
+                    <h3>181 млн</h3>
+                    <p>Население (1914)</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="epochs-section">
+        <div class="container">
+            <h2 class="section-title">Эпохи Российской Империи</h2>
+            <div class="epochs-grid">
+                <div class="epoch-card" data-century="18">
+                    <div class="epoch-icon">
+                        <i class="fas fa-ship"></i>
+                    </div>
+                    <h3>XVIII век</h3>
+                    <h4>Рождение империи</h4>
+                    <p>Пётр I, дворцовые перевороты, Екатерина Великая, расширение границ и реформы</p>
+                    <a href="pages/timeline.html?century=18" class="epoch-link">
+                        Подробнее <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="epoch-card" data-century="19">
+                    <div class="epoch-icon">
+                        <i class="fas fa-landmark"></i>
+                    </div>
+                    <h3>XIX век</h3>
+                    <h4>Золотой век</h4>
+                    <p>Наполеоновские войны, отмена крепостного права, расцвет культуры и литературы</p>
+                    <a href="pages/timeline.html?century=19" class="epoch-link">
+                        Подробнее <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="epoch-card" data-century="20">
+                    <div class="epoch-icon">
+                        <i class="fas fa-industry"></i>
+                    </div>
+                    <h3>Начало XX века</h3>
+                    <h4>Закат империи</h4>
+                    <p>Революции, мировая война, экономический рост и крушение монархии</p>
+                    <a href="pages/timeline.html?century=20" class="epoch-link">
+                        Подробнее <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="featured-section">
+        <div class="container">
+            <h2 class="section-title">Популярные разделы</h2>
+            <div class="featured-grid">
+                <a href="pages/rulers.html" class="featured-card">
+                    <div class="featured-img" style="background: linear-gradient(135deg, #6b1d2a, #2a1a0f);">
+                        <i class="fas fa-crown"></i>
+                    </div>
+                    <h3>Династия Романовых</h3>
+                    <p>Все императоры от Петра I до Николая II</p>
+                </a>
+                <a href="pages/culture.html" class="featured-card">
+                    <div class="featured-img" style="background: linear-gradient(135deg, #8b4513, #4a2810);">
+                        <i class="fas fa-theater-masks"></i>
+                    </div>
+                    <h3>Культура и быт</h3>
+                    <p>Балы, мода, архитектура и традиции</p>
+                </a>
+                <a href="pages/map.html" class="featured-card">
+                    <div class="featured-img" style="background: linear-gradient(135deg, #2c5282, #1a365d);">
+                        <i class="fas fa-map-marked-alt"></i>
+                    </div>
+                    <h3>Территории</h3>
+                    <p>Как росла и менялась империя</p>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <footer class="imperial-footer">
+    <div class="container">
+        <div class="footer-content" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; margin-bottom: 30px;">
+            <div class="footer-section">
+                <h4 style="color: var(--imperial-gold); margin-bottom: 15px;"><i class="fas fa-info-circle"></i> О проекте</h4>
+                <p style="font-size: 0.9em; line-height: 1.6;">Исторический портал о Российской империи (1721–1917). Все материалы основаны на исторических источниках.</p>
+            </div>
+            <div class="footer-section" style="flex: 1; text-align: right;">
+                <h4 style="color: var(--imperial-gold); margin-bottom: 15px;"><i class="fas fa-link"></i> Полезные ссылки</h4>
+                <ul style="list-style: none; font-size: 0.85em; line-height: 1.8;">
+                    <li><a href="https://runivers.ru/" target="_blank" style="color: #c9a84c; text-decoration: none;">📚 Руниверс</a></li>
+                    <li><a href="https://www.prlib.ru/" target="_blank" style="color: #c9a84c; text-decoration: none;">📖 Президентская библиотека</a></li>
+                    <li><a href="https://rusarchives.ru/" target="_blank" style="color: #c9a84c; text-decoration: none;">🏛️ Архивы России</a></li>
+                    <li><a href="https://www.hermitagemuseum.org/" target="_blank" style="color: #c9a84c; text-decoration: none;">🏺 Государственный Эрмитаж</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom" style="border-top: 1px solid rgba(212, 175, 55, 0.3); padding-top: 20px; text-align: center;">
+            <p>© 2024 Российская Империя. Все права защищены.</p>
+            <p style="font-size: 0.8em; margin-top: 10px;">Проект создан в образовательных целях. Все материалы являются общедоступными.</p>
+        </div>
+    </div>
+    </footer>
+
+    <script src="js/data.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

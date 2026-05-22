@@ -1,0 +1,776 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Культура | Российская Империя</title>
+    <link rel="stylesheet" href="../css/imperial-theme.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        .culture-page {
+            padding: 60px 0;
+            background: linear-gradient(135deg, #fdf8f0 0%, #f5efe3 100%);
+        }
+
+        .culture-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 50px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 14px 30px;
+            background: transparent;
+            border: 2px solid var(--imperial-accent);
+            color: var(--imperial-burgundy);
+            font-family: var(--font-imperial);
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tab-btn i { font-size: 1.2em; }
+
+        .tab-btn.active, .tab-btn:hover {
+            background: var(--gradient-burgundy);
+            color: var(--imperial-gold);
+            border-color: var(--imperial-gold);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(139, 69, 19, 0.3);
+        }
+
+        .culture-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 30px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .culture-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            cursor: pointer;
+        }
+
+        .culture-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-icon {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background: var(--gradient-burgundy);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--imperial-gold);
+            font-size: 1.5em;
+            z-index: 2;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Стили для изображений */
+        .card-image-wrapper {
+            position: relative;
+            width: 100%;
+            height: 180px;
+            overflow: hidden;
+        }
+
+        .card-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        .culture-card:hover .card-image {
+            transform: scale(1.05);
+        }
+
+        .image-placeholder {
+            width: 100%;
+            height: 180px;
+            background: linear-gradient(135deg, var(--imperial-burgundy), var(--imperial-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--imperial-gold);
+            font-size: 3em;
+        }
+
+        .image-placeholder i {
+            opacity: 0.6;
+        }
+
+        .actual-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            display: none;
+        }
+
+        .actual-image.loaded {
+            display: block;
+        }
+
+        .image-placeholder.hide {
+            display: none;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--imperial-burgundy), var(--imperial-burgundy-dark));
+            padding: 30px 25px 20px;
+            color: white;
+            position: relative;
+        }
+
+        .card-header h3 {
+            font-size: 1.6em;
+            margin-bottom: 8px;
+            font-family: var(--font-imperial);
+        }
+
+        .card-subtitle {
+            font-size: 0.95em;
+            opacity: 0.9;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .year-badge {
+            background: var(--imperial-gold);
+            color: var(--imperial-burgundy);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+
+        .card-body { padding: 25px; background: white; }
+        .achievement-text { color: #333; line-height: 1.7; margin-bottom: 15px; }
+        .card-hint { margin-top: 15px; font-size: 0.85em; color: var(--imperial-gold); text-align: center; border-top: 1px solid rgba(139, 69, 19, 0.1); padding-top: 12px; }
+        .card-hint i { margin-right: 5px; }
+
+        /* Модальное окно */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.active { display: flex; animation: fadeIn 0.3s ease; }
+
+        .modal-content {
+            background: var(--imperial-cream);
+            max-width: 800px;
+            width: 90%;
+            max-height: 85vh;
+            border-radius: 20px;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--imperial-gold);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--imperial-burgundy);
+            color: var(--imperial-gold);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 1.5em;
+            cursor: pointer;
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+
+        .modal-close:hover { transform: scale(1.1); background: var(--imperial-dark); }
+
+        .modal-header {
+            background: var(--gradient-burgundy);
+            padding: 40px 30px;
+            text-align: center;
+            color: var(--imperial-gold);
+        }
+
+        .modal-header h2 { font-size: 2.2em; margin-bottom: 10px; font-family: var(--font-imperial); color: var(--imperial-gold); }
+        .modal-badge { display: inline-block; background: rgba(212, 175, 55, 0.2); padding: 5px 15px; border-radius: 20px; font-size: 0.9em; margin-top: 10px; color: var(--imperial-gold); }
+        .modal-body { padding: 30px; }
+        .modal-section { margin-bottom: 25px; }
+        .modal-section h4 { color: var(--imperial-burgundy); margin-bottom: 12px; font-size: 1.2em; border-left: 3px solid var(--imperial-gold); padding-left: 12px; }
+
+        .works-list { list-style: none; }
+        .works-list li { padding: 10px 0; border-bottom: 1px solid rgba(139, 69, 19, 0.1); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+
+        .work-link {
+            background: var(--gradient-burgundy);
+            color: var(--imperial-gold);
+            padding: 5px 15px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 0.85em;
+            transition: all 0.3s ease;
+        }
+
+        .work-link:hover { transform: translateX(3px); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); }
+        .work-link i { margin-right: 5px; }
+
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; background: rgba(139, 69, 19, 0.05); padding: 15px; border-radius: 12px; }
+        .info-item { text-align: center; }
+        .info-label { font-size: 0.85em; color: var(--imperial-accent); }
+        .info-value { font-weight: bold; color: var(--imperial-burgundy); }
+        .quote-section { background: rgba(212, 175, 55, 0.1); padding: 20px; border-radius: 12px; font-style: italic; margin-top: 20px; border-left: 3px solid var(--imperial-gold); color: #333; }
+
+        .stats-section { margin-top: 60px; padding: 40px; background: var(--gradient-burgundy); border-radius: 20px; color: white; text-align: center; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 30px; margin-top: 30px; }
+        .stat-item { text-align: center; }
+        .stat-number { font-size: 3em; font-weight: bold; color: var(--imperial-gold); display: block; }
+        .stat-label { font-size: 0.9em; opacity: 0.9; margin-top: 10px; }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.5s ease; }
+
+        @media (max-width: 768px) {
+            .culture-grid { grid-template-columns: 1fr; }
+            .tab-btn { padding: 10px 20px; font-size: 0.9em; }
+            .info-grid { grid-template-columns: 1fr; }
+            .works-list li { flex-direction: column; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="imperial-nav">
+        <div class="nav-container">
+            <a href="../index.html" class="nav-brand"><i class="fas fa-crown"></i><span>Российская Империя</span></a>
+            <button class="nav-toggle" id="navToggle"><i class="fas fa-bars"></i></button>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="../index.html">Главная</a></li>
+                <li><a href="timeline.html">Хронология</a></li>
+                <li><a href="rulers.html">Правители</a></li>
+                <li><a href="map.html">Карта</a></li>
+                <li><a href="culture.html" class="active">Культура</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="culture-page">
+        <div class="container">
+            <h2 class="section-title">Культура Российской Империи</h2>
+            <p style="text-align: center; margin-bottom: 40px; color: var(--text-secondary); font-size: 1.1em;">Золотой и Серебряный век русской культуры — наследие, которым мы гордимся</p>
+
+            <div class="culture-tabs">
+                <button class="tab-btn active" data-tab="literature"><i class="fas fa-book-open"></i> Литература</button>
+                <button class="tab-btn" data-tab="architecture"><i class="fas fa-landmark"></i> Архитектура</button>
+                <button class="tab-btn" data-tab="music"><i class="fas fa-music"></i> Музыка</button>
+                <button class="tab-btn" data-tab="science"><i class="fas fa-flask"></i> Наука</button>
+                <button class="tab-btn" data-tab="art"><i class="fas fa-palette"></i> Живопись</button>
+            </div>
+
+            <div class="tab-content active" id="tab-literature"><div class="culture-grid" id="literatureGrid"></div></div>
+            <div class="tab-content" id="tab-architecture"><div class="culture-grid" id="architectureGrid"></div></div>
+            <div class="tab-content" id="tab-music"><div class="culture-grid" id="musicGrid"></div></div>
+            <div class="tab-content" id="tab-science"><div class="culture-grid" id="scienceGrid"></div></div>
+            <div class="tab-content" id="tab-art"><div class="culture-grid" id="artGrid"></div></div>
+
+            <div class="stats-section">
+                <h3 style="color: var(--imperial-gold); margin-bottom: 20px;">📊 Культурное наследие</h3>
+                <div class="stats-grid">
+                    <div class="stat-item"><span class="stat-number" id="totalWorks">0</span><span class="stat-label">Выдающихся деятелей</span></div>
+                    <div class="stat-item"><span class="stat-number" id="totalEras">0</span><span class="stat-label">Культурных эпох</span></div>
+                    <div class="stat-item"><span class="stat-number" id="totalYears">0</span><span class="stat-label">Лет расцвета</span></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="modal" id="cultureModal"><div class="modal-content" id="modalContent"></div></div>
+
+    <footer class="imperial-footer">
+    <div class="container">
+        <div class="footer-content" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; margin-bottom: 30px;">
+            <div class="footer-section">
+                <h4 style="color: var(--imperial-gold); margin-bottom: 15px;"><i class="fas fa-info-circle"></i> О проекте</h4>
+                <p style="font-size: 0.9em; line-height: 1.6;">Исторический портал о Российской империи (1721–1917). Все материалы основаны на исторических источниках.</p>
+            </div>
+            <div class="footer-section" style="flex: 1; text-align: right;">
+                <h4 style="color: var(--imperial-gold); margin-bottom: 15px;"><i class="fas fa-link"></i> Полезные ссылки</h4>
+                <ul style="list-style: none; font-size: 0.85em; line-height: 1.8;">
+                    <li><a href="https://runivers.ru/" target="_blank" style="color: #c9a84c; text-decoration: none;">📚 Руниверс</a></li>
+                    <li><a href="https://www.prlib.ru/" target="_blank" style="color: #c9a84c; text-decoration: none;">📖 Президентская библиотека</a></li>
+                    <li><a href="https://rusarchives.ru/" target="_blank" style="color: #c9a84c; text-decoration: none;">🏛️ Архивы России</a></li>
+                    <li><a href="https://www.hermitagemuseum.org/" target="_blank" style="color: #c9a84c; text-decoration: none;">🏺 Государственный Эрмитаж</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom" style="border-top: 1px solid rgba(212, 175, 55, 0.3); padding-top: 20px; text-align: center;">
+            <p>© 2024 Российская Империя. Все права защищены.</p>
+            <p style="font-size: 0.8em; margin-top: 10px;">Проект создан в образовательных целях. Все материалы являются общедоступными.</p>
+        </div>
+    </div>
+
+    <script src="../js/data.js"></script>
+    <script src="../js/main.js"></script>
+    <script>
+        
+        const literatureDetails = {
+            'А.С. Пушкин': {
+                fullName: 'Александр Сергеевич Пушкин', years: '1799—1837', era: 'Золотой век',
+                bio: 'Величайший русский поэт, основоположник современного русского литературного языка.',
+                works: [
+                    { name: 'Евгений Онегин', year: '1833', link: 'https://ilibrary.ru/text/436/p.1/' },
+                    { name: 'Капитанская дочка', year: '1836', link: 'https://ilibrary.ru/text/107/p.1/' },
+                    { name: 'Руслан и Людмила', year: '1820', link: 'https://ilibrary.ru/text/440/p.1/' }
+                ],
+                quote: 'Я памятник себе воздвиг нерукотворный...'
+            },
+            'М.Ю. Лермонтов': {
+                fullName: 'Михаил Юрьевич Лермонтов', years: '1814—1841', era: 'Золотой век',
+                bio: 'Великий русский поэт, прозаик и драматург.',
+                works: [
+                    { name: 'Герой нашего времени', year: '1840', link: 'https://ilibrary.ru/text/12/p.1/' },
+                    { name: 'Мцыри', year: '1839', link: 'https://ilibrary.ru/text/991/p.1/' },
+                    { name: 'Бородино', year: '1837', link: 'https://ilibrary.ru/text/2/p.1/' }
+                ],
+                quote: 'А он, мятежный, просит бури...'
+            },
+            'Л.Н. Толстой': {
+                fullName: 'Лев Николаевич Толстой', years: '1828—1910', era: 'Золотой век',
+                bio: 'Великий русский писатель и мыслитель.',
+                works: [
+                    { name: 'Война и мир', year: '1869', link: 'https://ilibrary.ru/text/11/p.1/' },
+                    { name: 'Анна Каренина', year: '1877', link: 'https://ilibrary.ru/text/1099/p.1/' }
+                ],
+                quote: 'Все счастливые семьи похожи друг на друга...'
+            },
+            'Ф.М. Достоевский': {
+                fullName: 'Фёдор Михайлович Достоевский', years: '1821—1881', era: 'Золотой век',
+                bio: 'Великий русский писатель, мыслитель.',
+                works: [
+                    { name: 'Преступление и наказание', year: '1866', link: 'https://ilibrary.ru/text/69/p.1/' },
+                    { name: 'Братья Карамазовы', year: '1880', link: 'https://ilibrary.ru/text/1199/p.1/' },
+                    { name: 'Идиот', year: '1869', link: 'https://ilibrary.ru/text/94/p.1/' }
+                ],
+                quote: 'Красота спасёт мир.'
+            },
+            'Н.В. Гоголь': {
+                fullName: 'Николай Васильевич Гоголь', years: '1809—1852', era: 'Золотой век',
+                bio: 'Великий русский прозаик, драматург, поэт.',
+                works: [
+                    { name: 'Мёртвые души', year: '1842', link: 'https://ilibrary.ru/text/78/p.1/' },
+                    { name: 'Ревизор', year: '1836', link: 'https://ilibrary.ru/text/473/p.1/' }
+                ],
+                quote: 'Скучно на этом свете, господа!'
+            },
+            'А.П. Чехов': {
+                fullName: 'Антон Павлович Чехов', years: '1860—1904', era: 'Серебряный век',
+                bio: 'Великий русский писатель, драматург, врач. Мастер короткого рассказа.',
+                works: [
+                    { name: 'Вишнёвый сад', year: '1903', link: 'https://ilibrary.ru/text/472/p.1/' },
+                    { name: 'Чайка', year: '1895', link: 'https://ilibrary.ru/text/971/p.1/' },
+                    { name: 'Дама с собачкой', year: '1899', link: 'https://ilibrary.ru/text/976/p.1/' },
+                    { name: 'Палата №6', year: '1892', link: 'https://ilibrary.ru/text/989/p.1/' }
+                ],
+                quote: 'В человеке должно быть всё прекрасно: и лицо, и одежда, и душа, и мысли.'
+            }
+        };
+
+        const architectureDetails = {
+            'Зимний дворец': {
+                fullName: 'Зимний дворец', year: '1754—1762', style: 'Барокко',
+                bio: 'Главный императорский дворец России, резиденция российских монархов.',
+                works: [
+                    { name: 'История Зимнего дворца', year: '', link: 'https://ru.wikipedia.org/wiki/Зимний_дворец' }
+                ],
+                quote: 'Зимний дворец — символ императорской власти.'
+            },
+            'Казанский собор': {
+                fullName: 'Казанский собор', year: '1801—1811', style: 'Ампир',
+                bio: 'Один из крупнейших храмов Санкт-Петербурга.',
+                works: [
+                    { name: 'История Казанского собора', year: '', link: 'https://ru.wikipedia.org/wiki/Казанский_собор_(Санкт-Петербург)' }
+                ],
+                quote: 'Шедевр русского ампира.'
+            },
+            'Исаакиевский собор': {
+                fullName: 'Исаакиевский собор', year: '1818—1858', style: 'Поздний классицизм',
+                bio: 'Крупнейший православный храм Санкт-Петербурга.',
+                works: [
+                    { name: 'История Исаакиевского собора', year: '', link: 'https://ru.wikipedia.org/wiki/Исаакиевский_собор' }
+                ],
+                quote: 'Четвёртый по величине купольный собор мира.'
+            },
+            'Храм Христа Спасителя': {
+                fullName: 'Храм Христа Спасителя', year: '1839—1883', style: 'Русско-византийский',
+                bio: 'Главный кафедральный собор Российской империи в Москве.',
+                works: [
+                    { name: 'История Храма Христа Спасителя', year: '', link: 'https://ru.wikipedia.org/wiki/Храм_Христа_Спасителя' }
+                ],
+                quote: 'Памятник мужеству русского народа.'
+            },
+            'Большой Кремлёвский дворец': {
+                fullName: 'Большой Кремлёвский дворец', year: '1838—1849', style: 'Русско-византийский',
+                bio: 'Бывшая московская резиденция российских императоров в Кремле.',
+                works: [
+                    { name: 'История Большого Кремлёвского дворца', year: '', link: 'https://ru.wikipedia.org/wiki/Большой_Кремлёвский_дворец' }
+                ],
+                quote: 'Воплощение величия императорской Москвы.'
+            }
+        };
+
+        const musicDetails = {
+            'П.И. Чайковский': {
+                fullName: 'Пётр Ильич Чайковский', years: '1840—1893',
+                bio: 'Великий русский композитор, один из самых исполняемых в мире.',
+                works: [
+                    { name: 'Лебединое озеро', year: '1877', link: 'https://my.mail.ru/music/search/%D0%A7%D0%B0%D0%B9%D0%BA%D0%BE%D0%B2%D1%81%D0%BA%D0%B8%D0%B9%20%22%D0%9B%D0%B5%D0%B1%D0%B5%D0%B4%D0%B8%D0%BD%D0%BE%D0%B5%20%D0%BE%D0%B7%D0%B5%D1%80%D0%BE%22' }
+                ],
+                quote: 'Музыка — душа моя.'
+            },
+            'М.И. Глинка': {
+                fullName: 'Михаил Иванович Глинка', years: '1804—1857',
+                bio: 'Основоположник русской классической музыки.',
+                works: [
+                    { name: 'Жизнь за царя', year: '1836', link: 'https://my.mail.ru/music/search/%D0%93%D0%BB%D0%B8%D0%BD%D0%BA%D0%B0%20%D0%9C.%D0%98.%20%D0%9E%D0%BF%D0%B5%D1%80%D0%B0%20%22%D0%96%D0%B8%D0%B7%D0%BD%D1%8C%20%D0%B7%D0%B0%20%D1%86%D0%B0%D1%80%D1%8F%22' }
+                ],
+                quote: 'Музыка — это душа.'
+            },
+            'Н.А. Римский-Корсаков': {
+                fullName: 'Николай Андреевич Римский-Корсаков', years: '1844—1908',
+                bio: 'Великий русский композитор, член «Могучей кучки».',
+                works: [
+                    { name: 'Шехеразада', year: '1888', link: 'https://my.mail.ru/music/search/%D0%9D.%20%D0%90.%20%D0%A0%D0%B8%D0%BC%D1%81%D0%BA%D0%B8%D0%B9-%D0%9A%D0%BE%D1%80%D1%81%D0%B0%D0%BA%D0%BE%D0%B2%20%22%D0%A8%D0%B5%D1%85%D0%B5%D1%80%D0%B0%D0%B7%D0%B0%D0%B4%D0%B0%22' }
+                ],
+                quote: 'Музыка — высшее искусство.'
+            },
+            'М.П. Мусоргский': {
+                fullName: 'Модест Петрович Мусоргский', years: '1839—1881',
+                bio: 'Великий русский композитор, член «Могучей кучки».',
+                works: [
+                    { name: 'Борис Годунов', year: '1872', link: 'https://my.mail.ru/music/search/%D0%9C%D1%83%D1%81%D0%BE%D1%80%D0%B3%D1%81%D0%BA%D0%B8%D0%B9,%20%D0%91%D0%BE%D1%80%D0%B8%D1%81%20%D0%93%D0%BE%D0%B4%D1%83%D0%BD%D0%BE%D0%B2' }
+                ],
+                quote: 'Искусство — не развлечение.'
+            },
+            'С.В. Рахманинов': {
+                fullName: 'Сергей Васильевич Рахманинов', years: '1873—1943',
+                bio: 'Великий русский композитор, пианист и дирижёр.',
+                works: [
+                    { name: 'Концерт №2', year: '1901', link: 'https://my.mail.ru/music/search/%D1%80%D0%B0%D1%85%D0%BC%D0%B0%D0%BD%D0%B8%D0%BD%D0%BE%D0%B2%20-%20%D0%BA%D0%BE%D0%BD%D1%86%D0%B5%D1%80%D1%82%20%E2%84%962' }
+                ],
+                quote: 'Музыка должна идти от сердца.'
+            }
+        };
+
+        const scienceDetails = {
+            'М.В. Ломоносов': {
+                fullName: 'Михаил Васильевич Ломоносов', years: '1711—1765', field: 'Химия, физика',
+                bio: 'Первый русский учёный-естествоиспытатель мирового значения.',
+                works: [{ name: 'Биография и труды', year: '', link: 'https://ru.wikipedia.org/wiki/Ломоносов,_Михаил_Васильевич' }],
+                quote: 'Наука — ясное познание истины.'
+            },
+            'Д.И. Менделеев': {
+                fullName: 'Дмитрий Иванович Менделеев', years: '1834—1907', field: 'Химия',
+                bio: 'Великий русский химик, создатель периодической таблицы.',
+                works: [{ name: 'Периодическая таблица', year: '1869', link: 'https://ru.wikipedia.org/wiki/Периодическая_система_химических_элементов' }],
+                quote: 'Знание — сила.'
+            },
+            'Н.И. Пирогов': {
+                fullName: 'Николай Иванович Пирогов', years: '1810—1881', field: 'Медицина',
+                bio: 'Великий русский хирург, основоположник военно-полевой хирургии.',
+                works: [{ name: 'Вклад в медицину', year: '', link: 'https://ru.wikipedia.org/wiki/Пирогов,_Николай_Иванович' }],
+                quote: 'Будущее принадлежит медицине предохранительной.'
+            },
+            'Н.И. Лобачевский': {
+                fullName: 'Николай Иванович Лобачевский', years: '1792—1856', field: 'Математика',
+                bio: 'Великий русский математик, создатель неевклидовой геометрии.',
+                works: [{ name: 'Неевклидова геометрия', year: '1826', link: 'https://ru.wikipedia.org/wiki/Лобачевский,_Николай_Иванович' }],
+                quote: 'Нет ни одной области математики...'
+            },
+            'И.П. Павлов': {
+                fullName: 'Иван Петрович Павлов', years: '1849—1936', field: 'Физиология',
+                bio: 'Великий русский физиолог, первый русский нобелевский лауреат.',
+                works: [{ name: 'Нобелевская премия', year: '1904', link: 'https://ru.wikipedia.org/wiki/Павлов,_Иван_Петрович' }],
+                quote: 'Ничто так не способствует познанию истины, как эксперимент.'
+            }
+        };
+
+        const paintingDetails = {
+            'И.Е. Репин': {
+                fullName: 'Илья Ефимович Репин', years: '1844—1930', style: 'Реализм',
+                bio: 'Великий русский художник, мастер портрета и исторической живописи.',
+                works: [
+                    { name: 'Бурлаки на Волге', year: '1873', link: 'https://ru.wikipedia.org/wiki/Бурлаки_на_Волге' },
+                    { name: 'Иван Грозный и сын его Иван', year: '1885', link: 'https://ru.wikipedia.org/wiki/Иван_Грозный_и_сын_его_Иван' }
+                ],
+                quote: 'Искусство — посредник того, что нельзя высказать.'
+            },
+            'И.И. Шишкин': {
+                fullName: 'Иван Иванович Шишкин', years: '1832—1898', style: 'Пейзаж',
+                bio: 'Великий русский художник-пейзажист.',
+                works: [
+                    { name: 'Утро в сосновом лесу', year: '1889', link: 'https://ru.wikipedia.org/wiki/Утро_в_сосновом_лесу' },
+                    { name: 'Рожь', year: '1878', link: 'https://ru.wikipedia.org/wiki/Рожь_(картина_Шишкина)' }
+                ],
+                quote: 'Природа — лучший учитель живописи.'
+            },
+            'И.К. Айвазовский': {
+                fullName: 'Иван Константинович Айвазовский', years: '1817—1900', style: 'Маринист',
+                bio: 'Великий русский художник-маринист.',
+                works: [
+                    { name: 'Девятый вал', year: '1850', link: 'https://ru.wikipedia.org/wiki/Девятый_вал' },
+                    { name: 'Чесменский бой', year: '1848', link: 'https://ru.wikipedia.org/wiki/Чесменский_бой_(картина_Айвазовского)' }
+                ],
+                quote: 'Море — моя жизнь.'
+            },
+            'В.М. Васнецов': {
+                fullName: 'Виктор Михайлович Васнецов', years: '1848—1926', style: 'Сказочный жанр',
+                bio: 'Великий русский художник, мастер былинных и сказочных сюжетов.',
+                works: [
+                    { name: 'Богатыри', year: '1898', link: 'https://ru.wikipedia.org/wiki/Богатыри_(картина_Васнецова)' },
+                    { name: 'Алёнушка', year: '1881', link: 'https://ru.wikipedia.org/wiki/Алёнушка' }
+                ],
+                quote: 'Сказка — ложь, да в ней намёк...'
+            }
+        };
+
+        function getDetails(type, name) {
+            if (type === 'literature') return literatureDetails[name];
+            if (type === 'architecture') return architectureDetails[name];
+            if (type === 'music') return musicDetails[name];
+            if (type === 'science') return scienceDetails[name];
+            if (type === 'art') return paintingDetails[name];
+            return null;
+        }
+
+        function openModal(item, type, iconHtml) {
+            const modal = document.getElementById('cultureModal');
+            const modalContent = document.getElementById('modalContent');
+            const name = item.author || item.composer || item.name;
+            const details = getDetails(type, name);
+            
+            let worksHtml = '';
+            if (details && details.works && details.works.length > 0) {
+                worksHtml = `
+                    <div class="modal-section">
+                        <h4><i class="fas fa-${type === 'music' ? 'music' : type === 'art' ? 'image' : type === 'architecture' ? 'building' : 'book'}"></i> ${type === 'music' ? 'Слушать онлайн' : type === 'art' ? 'Смотреть' : type === 'architecture' ? 'Узнать больше' : 'Читать онлайн'}</h4>
+                        <ul class="works-list">
+                            ${details.works.map(work => `
+                                <li>
+                                    <span><strong>${work.name}</strong> ${work.year ? `(${work.year})` : ''}</span>
+                                    <a href="${work.link}" target="_blank" class="work-link">
+                                        <i class="fas fa-${type === 'music' ? 'headphones' : type === 'art' ? 'image' : type === 'architecture' ? 'info-circle' : 'book-open'}"></i> 
+                                        ${type === 'music' ? 'Слушать' : type === 'art' ? 'Смотреть' : type === 'architecture' ? 'Подробнее' : 'Читать'}
+                                    </a>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+            
+            let quoteHtml = (details && details.quote) ? `<div class="quote-section"><i class="fas fa-quote-left"></i> ${details.quote}</div>` : '';
+            
+            modalContent.innerHTML = `
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+                <div class="modal-header">
+                    <div style="font-size: 3em; margin-bottom: 10px;">${iconHtml}</div>
+                    <h2>${details ? details.fullName : name}</h2>
+                    <div class="modal-badge">${details ? details.years || details.year : (item.years || item.year)}</div>
+                </div>
+                <div class="modal-body">
+                    <div class="modal-section">
+                        <h4><i class="fas fa-user"></i> О деятельности</h4>
+                        <p>${details ? details.bio : 'Выдающийся деятель культуры Российской империи.'}</p>
+                    </div>
+                    ${worksHtml}
+                    ${quoteHtml}
+                    <div class="info-grid">
+                        <div class="info-item"><div class="info-label">${type === 'literature' ? 'Литературная эпоха' : type === 'music' ? 'Музыкальное направление' : type === 'art' ? 'Художественный стиль' : type === 'architecture' ? 'Архитектурный стиль' : 'Научная сфера'}</div><div class="info-value">${item.era || item.style || item.field || (type === 'music' ? 'Русская классика' : type === 'architecture' ? item.style : 'Российская империя')}</div></div>
+                        <div class="info-item"><div class="info-label">Период творчества</div><div class="info-value">${details ? details.years || details.year : (item.years || item.year)}</div></div>
+                    </div>
+                </div>
+            `;
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('cultureModal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        document.addEventListener('click', e => { if (e.target === document.getElementById('cultureModal')) closeModal(); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+function createCards(data, containerId, type, iconHtml) {
+    const container = document.getElementById(containerId);
+    if (!container || !data) return;
+    container.innerHTML = '';
+    
+    const nameMaps = {
+        literature: {
+            'А.С. Пушкин': 'А_С_Пушкин',
+            'М.Ю. Лермонтов': 'М_Ю_Лермонтов',
+            'Л.Н. Толстой': 'Л_Н_Толстой',
+            'Ф.М. Достоевский': 'Ф_М_Достоевский',
+            'Н.В. Гоголь': 'Н_В_Гоголь',
+            'А.П. Чехов': 'А_П_Чехов'
+        },
+        architecture: {
+            'Зимний дворец': 'Зимний_дворец',
+            'Казанский собор': 'Казанский_собор',
+            'Исаакиевский собор': 'Исаакиевский_собор',
+            'Храм Христа Спасителя': 'Храм_Христа_Спасителя',
+            'Большой Кремлёвский дворец': 'Большой_Кремлёвский_дворец'
+        },
+        music: {
+            'П.И. Чайковский': 'П_И_Чайковский',
+            'М.И. Глинка': 'М_И_Глинка',
+            'Н.А. Римский-Корсаков': 'Н_А_Римский-Корсаков',
+            'М.П. Мусоргский': 'М_П_Мусоргский',
+            'С.В. Рахманинов': 'С_В_Рахманинов'
+        },
+        science: {
+            'М.В. Ломоносов': 'М_В_Ломоносов',
+            'Д.И. Менделеев': 'Д_И_Менделеев',
+            'Н.И. Пирогов': 'Н_И_Пирогов',
+            'Н.И. Лобачевский': 'Н_И_Лобачевский',
+            'И.П. Павлов': 'И_П_Павлов'
+        },
+        art: {
+            'И.Е. Репин': 'И_Е_Репин',
+            'И.И. Шишкин': 'И_И_Шишкин',
+            'И.К. Айвазовский': 'И_К_Айвазовский',
+            'В.М. Васнецов': 'В_М_Васнецов'
+        }
+    };
+    
+    data.forEach((item, index) => {
+        const card = document.createElement('div');
+        card.className = 'culture-card';
+        card.onclick = () => openModal(item, type, iconHtml);
+        
+        let itemName = '';
+        if (type === 'literature') itemName = item.author;
+        else if (type === 'architecture') itemName = item.name;
+        else if (type === 'music') itemName = item.composer;
+        else if (type === 'science') itemName = item.name;
+        else if (type === 'art') itemName = item.name;
+        
+        let imageName = nameMaps[type]?.[itemName] || itemName.replace(/[^а-яА-Яa-zA-Z0-9]/g, '_');
+        
+        const placeholderId = `placeholder_${containerId}_${index}`;
+        const imgId = `img_${containerId}_${index}`;
+        
+        const imgPath = `../assets/images/culture/${type}/${imageName}.jpg`;
+        
+        const imageHtml = `
+            <div class="image-placeholder" id="${placeholderId}">
+                <i class="${type === 'literature' ? 'fas fa-feather-alt' : type === 'architecture' ? 'fas fa-landmark' : type === 'music' ? 'fas fa-music' : type === 'science' ? 'fas fa-flask' : 'fas fa-palette'}"></i>
+            </div>
+            <img class="actual-image" id="${imgId}" 
+                 src="${imgPath}" 
+                 onerror="this.style.display='none'; document.getElementById('${placeholderId}').style.display='flex';"
+                 onload="this.classList.add('loaded'); document.getElementById('${placeholderId}').style.display='none';"
+                 alt="${imageName}">
+        `;
+        
+        let headerContent = '', bodyContent = '';
+        
+        if (type === 'literature') {
+            headerContent = `<div class="card-icon"><i class="fas fa-feather-alt"></i></div>${imageHtml}<div class="card-header"><h3>${item.author}</h3><div class="card-subtitle"><span class="year-badge">${item.years}</span><span>${item.era}</span></div></div>`;
+            bodyContent = `<div class="card-body"><div class="achievement-text"><strong>📚 Главные произведения:</strong><br>${item.works}</div><div class="card-hint"><i class="fas fa-info-circle"></i> Нажмите для подробностей</div></div>`;
+        } else if (type === 'architecture') {
+            headerContent = `<div class="card-icon"><i class="fas fa-landmark"></i></div>${imageHtml}<div class="card-header"><h3>${item.name}</h3><div class="card-subtitle"><span class="year-badge">${item.year}</span><span>${item.architect}</span></div></div>`;
+            bodyContent = `<div class="card-body"><div class="achievement-text"><strong>🏛️ Стиль:</strong> ${item.style}<br><strong>📍 Город:</strong> ${item.city}</div><div class="card-hint"><i class="fas fa-info-circle"></i> Нажмите для подробностей</div></div>`;
+        } else if (type === 'music') {
+            headerContent = `<div class="card-icon"><i class="fas fa-music"></i></div>${imageHtml}<div class="card-header"><h3>${item.composer}</h3><div class="card-subtitle"><span class="year-badge">${item.years}</span></div></div>`;
+            bodyContent = `<div class="card-body"><div class="achievement-text"><strong>🎼 Произведения:</strong><br>${item.works}</div><div class="card-hint"><i class="fas fa-info-circle"></i> Нажмите для подробностей</div></div>`;
+        } else if (type === 'science') {
+            headerContent = `<div class="card-icon"><i class="fas fa-microscope"></i></div>${imageHtml}<div class="card-header"><h3>${item.name}</h3><div class="card-subtitle"><span class="year-badge">${item.year}</span><span>${item.field}</span></div></div>`;
+            bodyContent = `<div class="card-body"><div class="achievement-text"><strong>🔬 Открытие:</strong><br>${item.achievement}</div><div class="card-hint"><i class="fas fa-info-circle"></i> Нажмите для подробностей</div></div>`;
+        } else if (type === 'art') {
+            headerContent = `<div class="card-icon"><i class="fas fa-palette"></i></div>${imageHtml}<div class="card-header"><h3>${item.name}</h3><div class="card-subtitle"><span class="year-badge">${item.years}</span><span>${item.style}</span></div></div>`;
+            bodyContent = `<div class="card-body"><div class="achievement-text"><strong>🖼️ Известные картины:</strong><br>${item.works}</div><div class="card-hint"><i class="fas fa-info-circle"></i> Нажмите для подробностей</div></div>`;
+        }
+        
+        card.innerHTML = headerContent + bodyContent;
+        container.appendChild(card);
+    });
+}
+
+        const paintingData = [
+            { name: 'И.Е. Репин', years: '1844—1930', works: 'Бурлаки на Волге, Иван Грозный и сын его Иван', style: 'Реализм' },
+            { name: 'И.И. Шишкин', years: '1832—1898', works: 'Утро в сосновом лесу, Рожь', style: 'Пейзаж' },
+            { name: 'И.К. Айвазовский', years: '1817—1900', works: 'Девятый вал, Чесменский бой', style: 'Маринист' },
+            { name: 'В.М. Васнецов', years: '1848—1926', works: 'Богатыри, Алёнушка', style: 'Сказочный жанр' }
+        ];
+
+        function updateStats() {
+            let total = (IMPERIAL_DATA?.culture?.literature?.length || 0) + (IMPERIAL_DATA?.culture?.architecture?.length || 0) + (IMPERIAL_DATA?.culture?.music?.length || 0) + (IMPERIAL_DATA?.culture?.science?.length || 0) + paintingData.length;
+            document.getElementById('totalWorks').textContent = total;
+            document.getElementById('totalEras').textContent = '5';
+            document.getElementById('totalYears').textContent = '200+';
+        }
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                const tabName = this.getAttribute('data-tab');
+                document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+                document.getElementById(`tab-${tabName}`).classList.add('active');
+            });
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            if (IMPERIAL_DATA?.culture) {
+                createCards(IMPERIAL_DATA.culture.architecture, 'architectureGrid', 'architecture', '<i class="fas fa-landmark"></i>');
+                createCards(IMPERIAL_DATA.culture.literature, 'literatureGrid', 'literature', '<i class="fas fa-feather-alt"></i>');
+                createCards(IMPERIAL_DATA.culture.music, 'musicGrid', 'music', '<i class="fas fa-music"></i>');
+                createCards(IMPERIAL_DATA.culture.science, 'scienceGrid', 'science', '<i class="fas fa-flask"></i>');
+            }
+            createCards(paintingData, 'artGrid', 'art', '<i class="fas fa-palette"></i>');
+            updateStats();
+        });
+    </script>
+</body>
+</html>

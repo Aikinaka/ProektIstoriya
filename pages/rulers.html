@@ -1,0 +1,414 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Правители | Российская Империя</title>
+    <link rel="stylesheet" href="../css/imperial-theme.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        .rulers-page {
+            padding: 60px 0;
+            background: linear-gradient(135deg, #fdf8f0 0%, #f5efe3 100%);
+        }
+
+        .rulers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .ruler-card {
+            background: white;
+            border: 2px solid var(--imperial-accent);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+
+        .ruler-card:hover {
+            border-color: var(--imperial-gold);
+            box-shadow: var(--shadow-card);
+            transform: translateY(-5px);
+        }
+
+        .ruler-image-wrapper {
+            position: relative;
+            width: 100%;
+            height: 220px;
+            overflow: hidden;
+            background: linear-gradient(135deg, var(--imperial-burgundy), var(--imperial-dark));
+        }
+
+        .image-placeholder {
+            width: 100%;
+            height: 220px;
+            background: linear-gradient(135deg, var(--imperial-burgundy), var(--imperial-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--imperial-gold);
+            font-size: 4em;
+        }
+
+        .image-placeholder i {
+            opacity: 0.6;
+        }
+
+        .actual-image {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            display: none;
+        }
+
+        .actual-image.loaded {
+            display: block;
+        }
+
+        .ruler-card-header {
+            background: var(--gradient-burgundy);
+            padding: 20px 25px;
+            color: var(--imperial-gold);
+            text-align: center;
+        }
+
+        .ruler-name {
+            font-size: 1.6em;
+            margin-bottom: 5px;
+            letter-spacing: 2px;
+        }
+
+        .ruler-title-header {
+            font-size: 1em;
+            opacity: 0.9;
+            font-style: italic;
+        }
+
+        .ruler-years {
+            font-size: 1.2em;
+            margin-top: 8px;
+        }
+
+        .ruler-card-body {
+            padding: 25px;
+            background: white;
+        }
+
+        .ruler-description {
+            line-height: 1.7;
+            margin-bottom: 15px;
+            color: var(--text-secondary);
+        }
+
+        .ruler-achievements h4 {
+            color: var(--imperial-burgundy);
+            margin-bottom: 10px;
+        }
+
+        .ruler-achievements ul {
+            list-style: none;
+        }
+
+        .ruler-achievements ul li {
+            padding: 5px 0 5px 20px;
+            position: relative;
+            color: var(--text-secondary);
+        }
+
+        .ruler-achievements ul li::before {
+            content: '✦';
+            position: absolute;
+            left: 0;
+            color: var(--imperial-gold);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--imperial-cream);
+            max-width: 700px;
+            width: 90%;
+            max-height: 85vh;
+            border-radius: 20px;
+            overflow-y: auto;
+            border: 1px solid var(--imperial-gold);
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--imperial-burgundy);
+            color: var(--imperial-gold);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 1.5em;
+            cursor: pointer;
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+
+        .modal-close:hover {
+            transform: scale(1.1);
+        }
+
+        .modal-header {
+            background: var(--gradient-burgundy);
+            padding: 30px;
+            text-align: center;
+            color: var(--imperial-gold);
+        }
+
+        .modal-ruler-image {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--imperial-gold);
+            margin: 0 auto 15px;
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .modal-info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .modal-info-item {
+            background: rgba(139, 69, 19, 0.05);
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        .modal-info-item strong {
+            display: block;
+            color: var(--imperial-burgundy);
+            margin-bottom: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .rulers-grid {
+                grid-template-columns: 1fr;
+            }
+            .modal-info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="imperial-nav">
+        <div class="nav-container">
+            <a href="../index.html" class="nav-brand">
+                <i class="fas fa-crown"></i>
+                <span>Российская Империя</span>
+            </a>
+            <button class="nav-toggle" id="navToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="../index.html">Главная</a></li>
+                <li><a href="timeline.html">Хронология</a></li>
+                <li><a href="rulers.html" class="active">Правители</a></li>
+                <li><a href="map.html">Карта</a></li>
+                <li><a href="culture.html">Культура</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="rulers-page">
+        <div class="container">
+            <h2 class="section-title">Династия Романовых</h2>
+            <p style="text-align: center; margin-bottom: 30px; color: var(--text-secondary);">
+                14 императоров правили Российской империей на протяжении 196 лет
+            </p>
+            <div class="rulers-grid" id="rulersGrid"></div>
+        </div>
+    </main>
+
+    <div class="modal" id="rulerModal">
+        <div class="modal-content" id="modalContent"></div>
+    </div>
+
+    <footer class="imperial-footer">
+        <div class="container">
+            <div class="footer-content" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 30px; margin-bottom: 30px; flex-wrap: wrap;">
+                <div class="footer-section">
+                    <h4 style="color: var(--imperial-gold); margin-bottom: 15px;"><i class="fas fa-info-circle"></i> О проекте</h4>
+                    <p style="font-size: 0.9em; line-height: 1.6;">Исторический портал о Российской империи (1721–1917). Все материалы основаны на исторических источниках.</p>
+                </div>
+                <div class="footer-section" style="text-align: right;">
+                    <h4 style="color: var(--imperial-gold); margin-bottom: 15px;"><i class="fas fa-link"></i> Полезные ссылки</h4>
+                    <ul style="list-style: none; font-size: 0.85em; line-height: 1.8;">
+                        <li><a href="https://runivers.ru/" target="_blank" style="color: #c9a84c; text-decoration: none;">📚 Руниверс</a></li>
+                        <li><a href="https://www.prlib.ru/" target="_blank" style="color: #c9a84c; text-decoration: none;">📖 Президентская библиотека</a></li>
+                        <li><a href="https://rusarchives.ru/" target="_blank" style="color: #c9a84c; text-decoration: none;">🏛️ Архивы России</a></li>
+                        <li><a href="https://www.hermitagemuseum.org/" target="_blank" style="color: #c9a84c; text-decoration: none;">🏺 Государственный Эрмитаж</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom" style="border-top: 1px solid rgba(212, 175, 55, 0.3); padding-top: 20px; text-align: center;">
+                <p>© 2024 Российская Империя. Все права защищены.</p>
+                <p style="font-size: 0.8em; margin-top: 10px;">Проект создан в образовательных целях. Все материалы являются общедоступными.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../js/data.js"></script>
+    <script src="../js/main.js"></script>
+    <script>
+        const rulerImages = {
+            'Пётр I Великий': 'peter_i',
+            'Екатерина I': 'catherine_i',
+            'Пётр II': 'peter_ii',
+            'Анна Иоанновна': 'anna_ioannovna',
+            'Иван VI': 'ivan_vi',
+            'Елизавета Петровна': 'elizaveta_petrovna',
+            'Пётр III': 'peter_iii',
+            'Екатерина II Великая': 'catherine_ii',
+            'Павел I': 'pavel_i',
+            'Александр I Благословенный': 'alexander_i',
+            'Николай I': 'nikolay_i',
+            'Александр II Освободитель': 'alexander_ii',
+            'Александр III Миротворец': 'alexander_iii',
+            'Николай II': 'nikolay_ii'
+        };
+
+        function createRulersGrid() {
+            const grid = document.getElementById('rulersGrid');
+            if (!grid || !IMPERIAL_DATA.rulers) return;
+
+            IMPERIAL_DATA.rulers.forEach((ruler, index) => {
+                const card = document.createElement('div');
+                card.className = 'ruler-card';
+                card.onclick = () => openRulerModal(ruler);
+
+                const hasAchievements = ruler.achievements.length > 0;
+                const imageName = rulerImages[ruler.name] || ruler.name.replace(/[^а-яА-Яa-zA-Z0-9]/g, '_');
+                const placeholderId = `placeholder_${index}`;
+                const imgId = `img_${index}`;
+                
+                const imageHtml = `
+                    <div class="ruler-image-wrapper">
+                        <div class="image-placeholder" id="${placeholderId}">
+                            <i class="fas fa-crown"></i>
+                        </div>
+                        <img class="actual-image" id="${imgId}" 
+                             src="../assets/images/rulers/${imageName}.jpg" 
+                             onerror="this.style.display='none'; document.getElementById('${placeholderId}').style.display='flex';"
+                             onload="this.classList.add('loaded'); document.getElementById('${placeholderId}').style.display='none';"
+                             alt="${ruler.name}">
+                    </div>
+                `;
+
+                card.innerHTML = `
+                    ${imageHtml}
+                    <div class="ruler-card-header">
+                        <div class="ruler-name">${ruler.name}</div>
+                        <div class="ruler-title-header">${ruler.title}</div>
+                        <div class="ruler-years">${ruler.imperialYears || ruler.years}</div>
+                    </div>
+                    <div class="ruler-card-body">
+                        <div class="ruler-description">${ruler.description.substring(0, 150)}...</div>
+                        ${hasAchievements ? `
+                            <div class="ruler-achievements">
+                                <h4>Ключевые достижения:</h4>
+                                <ul>
+                                    ${ruler.achievements.slice(0, 3).map(a => `<li>${a}</li>`).join('')}
+                                </ul>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function openRulerModal(ruler) {
+            const modal = document.getElementById('rulerModal');
+            const content = document.getElementById('modalContent');
+            const imageName = rulerImages[ruler.name] || ruler.name.replace(/[^а-яА-Яa-zA-Z0-9]/g, '_');
+            
+            content.innerHTML = `
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+                <div class="modal-header">
+                    <img class="modal-ruler-image" src="../assets/images/rulers/${imageName}.jpg" 
+                         onerror="this.src='https://via.placeholder.com/120x120?text=👑'"
+                         alt="${ruler.name}">
+                    <h2 style="color: var(--imperial-gold); font-size: 2em;">${ruler.name}</h2>
+                    <p style="font-size: 1.2em;">${ruler.title}</p>
+                    <p style="margin-top: 10px;">Правление: ${ruler.imperialYears || ruler.years}</p>
+                </div>
+                <div class="modal-body">
+                    <p style="line-height: 1.8; margin-bottom: 20px;">${ruler.description}</p>
+                    ${ruler.achievements.length > 0 ? `
+                        <h3 style="color: var(--imperial-burgundy); margin-bottom: 15px;">Достижения</h3>
+                        <ul style="list-style: none;">
+                            ${ruler.achievements.map(a => `
+                                <li style="padding: 8px 0; border-bottom: 1px solid rgba(139,69,19,0.1);">
+                                    ✦ ${a}
+                                </li>
+                            `).join('')}
+                        </ul>
+                    ` : ''}
+                    <div class="modal-info-grid">
+                        <div class="modal-info-item"><strong>Родился:</strong> ${ruler.born || 'Нет данных'}</div>
+                        <div class="modal-info-item"><strong>Умер:</strong> ${ruler.died || 'Нет данных'}</div>
+                        <div class="modal-info-item"><strong>Предшественник:</strong> ${ruler.predecessor || 'Нет данных'}</div>
+                        <div class="modal-info-item"><strong>Преемник:</strong> ${ruler.successor || 'Нет данных'}</div>
+                    </div>
+                </div>
+            `;
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('rulerModal');
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        document.addEventListener('click', function(e) {
+            const modal = document.getElementById('rulerModal');
+            if (e.target === modal) closeModal();
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        document.addEventListener('DOMContentLoaded', createRulersGrid);
+    </script>
+</body>
+</html>

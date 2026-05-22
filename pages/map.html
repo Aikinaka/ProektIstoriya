@@ -1,0 +1,173 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Интерактивная карта | Российская Империя</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="../css/imperial-theme.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        .map-page {
+            padding: 40px 0;
+        }
+
+        .map-wrapper {
+            display: flex;
+            gap: 20px;
+            height: 70vh;
+            min-height: 500px;
+        }
+
+        .map-sidebar {
+            width: 350px;
+            background: var(--imperial-cream);
+            border: 2px solid var(--imperial-accent);
+            border-radius: 8px;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+            .map-sidebar h3 {
+                background: var(--gradient-burgundy);
+                color: var(--imperial-gold);
+                padding: 15px 20px;
+                text-align: center;
+                letter-spacing: 2px;
+            }
+
+        .map-year-display {
+            font-size: 3em;
+            text-align: center;
+            color: var(--imperial-burgundy);
+            padding: 15px;
+            font-weight: bold;
+        }
+
+        .map-slider-container {
+            padding: 15px 20px;
+        }
+
+            .map-slider-container input[type="range"] {
+                width: 100%;
+                height: 8px;
+                background: linear-gradient(to right, #8b4513, #c9a84c);
+                border-radius: 5px;
+                outline: none;
+            }
+
+        .map-info {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .map-event-info {
+            background: rgba(201, 168, 76, 0.1);
+            border-left: 4px solid var(--imperial-gold);
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 0 4px 4px 0;
+        }
+
+        #mapContainer {
+            flex: 1;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid var(--imperial-accent);
+            z-index: 1;
+        }
+
+        @media (max-width: 768px) {
+            .map-wrapper {
+                flex-direction: column;
+                height: auto;
+            }
+
+            .map-sidebar {
+                width: 100%;
+            }
+
+            #mapContainer {
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="imperial-nav">
+        <div class="nav-container">
+            <a href="../index.html" class="nav-brand">
+                <i class="fas fa-crown"></i>
+                <span>Российская Империя</span>
+            </a>
+            <button class="nav-toggle" id="navToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="../index.html">Главная</a></li>
+                <li><a href="timeline.html">Хронология</a></li>
+                <li><a href="rulers.html">Правители</a></li>
+                <li><a href="map.html" class="active">Карта</a></li>
+                <li><a href="culture.html">Культура</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="map-page">
+        <div class="container">
+            <h2 class="section-title">Интерактивная карта империи</h2>
+
+            <div class="map-wrapper">
+                <div class="map-sidebar">
+                    <h3>🗺️ Управление</h3>
+                    <div class="map-year-display" id="mapYearDisplay">1721</div>
+                    <div class="map-slider-container">
+                        <input type="range" id="mapYearSlider" min="1721" max="1917" value="1721" step="1">
+                    </div>
+                    <div class="map-info" id="mapEventInfo">
+                        <p style="text-align: center; color: var(--text-secondary);">
+                            Выберите год на ползунке,<br>чтобы увидеть события
+                        </p>
+                    </div>
+                </div>
+                <div id="mapContainer"></div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="imperial-footer">
+    <div class="container">
+        <div class="footer-content" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; margin-bottom: 30px;">
+            <div class="footer-section">
+                <h4 style="color: var(--imperial-gold); margin-bottom: 15px;"><i class="fas fa-info-circle"></i> О проекте</h4>
+                <p style="font-size: 0.9em; line-height: 1.6;">Исторический портал о Российской империи (1721–1917). Все материалы основаны на исторических источниках.</p>
+            </div>
+            <div class="footer-section" style="flex: 1; text-align: right;">
+                <h4 style="color: var(--imperial-gold); margin-bottom: 15px;"><i class="fas fa-link"></i> Полезные ссылки</h4>
+                <ul style="list-style: none; font-size: 0.85em; line-height: 1.8;">
+                    <li><a href="https://runivers.ru/" target="_blank" style="color: #c9a84c; text-decoration: none;">📚 Руниверс</a></li>
+                    <li><a href="https://www.prlib.ru/" target="_blank" style="color: #c9a84c; text-decoration: none;">📖 Президентская библиотека</a></li>
+                    <li><a href="https://rusarchives.ru/" target="_blank" style="color: #c9a84c; text-decoration: none;">🏛️ Архивы России</a></li>
+                    <li><a href="https://www.hermitagemuseum.org/" target="_blank" style="color: #c9a84c; text-decoration: none;">🏺 Государственный Эрмитаж</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom" style="border-top: 1px solid rgba(212, 175, 55, 0.3); padding-top: 20px; text-align: center;">
+            <p>© 2024 Российская Империя. Все права защищены.</p>
+            <p style="font-size: 0.8em; margin-top: 10px;">Проект создан в образовательных целях. Все материалы являются общедоступными.</p>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="../js/data.js"></script>
+    <script src="../js/main.js"></script>
+    <script src="../js/map-interactive.js"></script>
+</body>
+</html>

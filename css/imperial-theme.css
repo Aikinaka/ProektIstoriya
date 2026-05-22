@@ -1,0 +1,97 @@
+:root {
+    --imperial-gold: #c9a84c;
+    --imperial-gold-light: #d4af37;
+    --imperial-gold-dark: #a6842c;
+    --imperial-burgundy: #6b1d2a;
+    --imperial-burgundy-light: #8b2a3a;
+    --imperial-dark: #1a0f0a;
+    --imperial-parchment: #f4e4c1;
+    --imperial-cream: #fdf5e6;
+    --imperial-accent: #8b4513;
+    --imperial-accent-light: #a0622b;
+    
+    --text-primary: #2c1810;
+    --text-secondary: #4a3728;
+    --text-light: #fdf5e6;
+    --text-gold: #c9a84c;
+    
+    --gradient-imperial: linear-gradient(180deg, #1a0f0a 0%, #2a1a0f 100%);
+    --gradient-gold: linear-gradient(135deg, #c9a84c, #a6842c);
+    --gradient-burgundy: linear-gradient(135deg, #6b1d2a, #4a1520);
+    
+    --shadow-imperial: 0 4px 20px rgba(26, 15, 10, 0.5);
+    --shadow-gold: 0 4px 15px rgba(201, 168, 76, 0.4);
+    --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.15);
+    
+    --font-imperial: 'Georgia', 'Times New Roman', serif;
+    --font-body: 'Georgia', 'Times New Roman', serif;
+    
+    --nav-height: 70px;
+    --container-max: 1200px;
+    
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-slow: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    font-size: 16px;
+}
+
+body {
+    font-family: var(--font-body);
+    color: var(--text-primary);
+    background-color: var(--imperial-cream);
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-imperial);
+    color: var(--imperial-dark);
+    letter-spacing: 1px;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+    transition: var(--transition-smooth);
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+.container {
+    max-width: var(--container-max);
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+::-webkit-scrollbar {
+    width: 12px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--imperial-parchment);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--imperial-burgundy);
+    border-radius: 6px;
+    border: 2px solid var(--imperial-gold);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--imperial-burgundy-light);
+}

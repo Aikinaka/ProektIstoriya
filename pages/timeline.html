@@ -1,0 +1,235 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Хронология | Российская Империя</title>
+
+    <link rel="stylesheet" href="../css/imperial-theme.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        .timeline-page {
+            padding: 60px 0;
+        }
+
+        .timeline-filters {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            background: var(--imperial-cream);
+            border: 2px solid var(--imperial-accent);
+            color: var(--text-primary);
+            font-family: var(--font-imperial);
+            cursor: pointer;
+            border-radius: 4px;
+            transition: var(--transition-smooth);
+        }
+
+            .filter-btn.active,
+            .filter-btn:hover {
+                background: var(--imperial-burgundy);
+                color: var(--imperial-gold);
+                border-color: var(--imperial-gold);
+            }
+
+        .timeline-container {
+            position: relative;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 0;
+        }
+
+            .timeline-container::before {
+                content: '';
+                position: absolute;
+                left: 50%;
+                top: 0;
+                bottom: 0;
+                width: 3px;
+                background: var(--imperial-accent);
+                transform: translateX(-50%);
+            }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 50px;
+            width: 100%;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+
+            .timeline-item.visible {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+            .timeline-item:nth-child(odd) .timeline-content {
+                margin-left: auto;
+                margin-right: 50%;
+                padding-right: 40px;
+                text-align: right;
+            }
+
+            .timeline-item:nth-child(even) .timeline-content {
+                margin-right: auto;
+                margin-left: 50%;
+                padding-left: 40px;
+                text-align: left;
+            }
+
+        .timeline-dot {
+            position: absolute;
+            left: 50%;
+            top: 20px;
+            width: 20px;
+            height: 20px;
+            background: var(--imperial-gold);
+            border: 3px solid var(--imperial-burgundy);
+            border-radius: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
+        }
+
+        .timeline-content {
+            width: 45%;
+            background: var(--imperial-cream);
+            border: 2px solid var(--imperial-accent);
+            border-radius: 8px;
+            padding: 25px;
+            transition: var(--transition-smooth);
+            position: relative;
+        }
+
+            .timeline-content:hover {
+                border-color: var(--imperial-gold);
+                box-shadow: var(--shadow-card);
+                transform: scale(1.02);
+            }
+
+        .timeline-year {
+            font-size: 2em;
+            color: var(--imperial-burgundy);
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .timeline-title {
+            font-size: 1.3em;
+            color: var(--imperial-dark);
+            margin-bottom: 10px;
+        }
+
+        .timeline-ruler {
+            color: var(--imperial-accent);
+            font-style: italic;
+            margin-bottom: 12px;
+        }
+
+        .timeline-description {
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+
+        .timeline-fact {
+            margin-top: 12px;
+            padding: 10px;
+            background: rgba(201, 168, 76, 0.15);
+            border-left: 3px solid var(--imperial-gold);
+            font-style: italic;
+            color: var(--imperial-burgundy);
+        }
+
+        @media (max-width: 768px) {
+            .timeline-container::before {
+                left: 20px;
+            }
+
+            .timeline-item:nth-child(odd) .timeline-content,
+            .timeline-item:nth-child(even) .timeline-content {
+                margin: 0 0 0 50px;
+                padding: 20px;
+                width: calc(100% - 70px);
+                text-align: left;
+            }
+
+            .timeline-dot {
+                left: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="imperial-nav">
+        <div class="nav-container">
+            <a href="../index.html" class="nav-brand">
+                <i class="fas fa-crown"></i>
+                <span>Российская Империя</span>
+            </a>
+            <button class="nav-toggle" id="navToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="../index.html">Главная</a></li>
+                <li><a href="timeline.html" class="active">Хронология</a></li>
+                <li><a href="rulers.html">Правители</a></li>
+                <li><a href="map.html">Карта</a></li>
+                <li><a href="culture.html">Культура</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="timeline-page">
+        <div class="container">
+            <h2 class="section-title">Хронология Российской Империи</h2>
+
+            <div class="timeline-filters">
+                <button class="filter-btn active" data-filter="all">Все события</button>
+                <button class="filter-btn" data-filter="политика">Политика</button>
+                <button class="filter-btn" data-filter="война">Войны</button>
+                <button class="filter-btn" data-filter="реформы">Реформы</button>
+                <button class="filter-btn" data-filter="технологии">Технологии</button>
+            </div>
+
+            <div class="timeline-container" id="timelineContainer">
+            </div>
+        </div>
+    </main>
+
+    <footer class="imperial-footer">
+    <div class="container">
+        <div class="footer-content" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; margin-bottom: 30px;">
+            <div class="footer-section">
+                <h4 style="color: var(--imperial-gold); margin-bottom: 15px;"><i class="fas fa-info-circle"></i> О проекте</h4>
+                <p style="font-size: 0.9em; line-height: 1.6;">Исторический портал о Российской империи (1721–1917). Все материалы основаны на исторических источниках.</p>
+            </div>
+            <div class="footer-section" style="flex: 1; text-align: right;">
+                <h4 style="color: var(--imperial-gold); margin-bottom: 15px;"><i class="fas fa-link"></i> Полезные ссылки</h4>
+                <ul style="list-style: none; font-size: 0.85em; line-height: 1.8;">
+                    <li><a href="https://runivers.ru/" target="_blank" style="color: #c9a84c; text-decoration: none;">📚 Руниверс</a></li>
+                    <li><a href="https://www.prlib.ru/" target="_blank" style="color: #c9a84c; text-decoration: none;">📖 Президентская библиотека</a></li>
+                    <li><a href="https://rusarchives.ru/" target="_blank" style="color: #c9a84c; text-decoration: none;">🏛️ Архивы России</a></li>
+                    <li><a href="https://www.hermitagemuseum.org/" target="_blank" style="color: #c9a84c; text-decoration: none;">🏺 Государственный Эрмитаж</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom" style="border-top: 1px solid rgba(212, 175, 55, 0.3); padding-top: 20px; text-align: center;">
+            <p>© 2024 Российская Империя. Все права защищены.</p>
+            <p style="font-size: 0.8em; margin-top: 10px;">Проект создан в образовательных целях. Все материалы являются общедоступными.</p>
+        </div>
+    </div>
+
+    <script src="../js/data.js"></script>
+    <script src="../js/main.js"></script>
+    <script src="../js/timeline.js"></script>
+</body>
+</html>
